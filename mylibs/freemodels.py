@@ -25,22 +25,22 @@ class FreeModel():
 
     return None
 
-  def getModel(self,modelname:str):
-    if modelname.lower() in  ['google']:
-      model=self.getGoogleModel()
-    elif modelname.lower() in ['openai']:
-      model=self.getOpenAIModel()
-    elif modelname.lower() in ['huggingface','hf']:
-      model=self.getHuggingFaceModel()
-    elif modelname.lower() in ['ollama-chat']:
-      model=self.getChatOllama()
-    elif modelname.lower() in ['ollama']:
-      model=self.getOllamaModel()
+  def getModel(self,provider:str,modelname='none':str):
+    if provider.lower() in  ['google']:
+      model=self.getGoogleModel(modelname)
+    elif provider.lower() in ['openai']:
+      model=self.getOpenAIModel(modelname)
+    elif provider.lower() in ['huggingface','hf']:
+      model=self.getHuggingFaceModel(modelname)
+    elif provider.lower() in ['ollama-chat']:
+      model=self.getChatOllama(modelname)
+    elif provider.lower() in ['ollama']:
+      model=self.getOllamaModel(modelname)
     else:
       raise Exception("model not found")
     return model
 
-  def getChatOllama(self):
+  def getChatOllama(self,modelname):
     # Configure ChatOllama to use an ASCII-safe User-Agent via client_kwargs
     #MODEL_NAME="llama2-7b-chat"
     MODEL_NAME="llama3.2"
@@ -54,9 +54,12 @@ class FreeModel():
     llm = ChatOllama(model=MODEL_NAME)
     return llm
 
-  def getOllamaModel(self):
+  def getOllamaModel(self,modelname):
     # Configure OllamaLLM to use an ASCII-safe User-Agent via client_kwargs
-    MODEL_NAME="llama3.2"
+    if modelname =='none':
+      MODEL_NAME="llama3.2"
+    else:
+      MODEL_NAME=modelname
     
     # 1. Pull the model programmatically if it doesn't exist
     print(f"Checking/Downloading {MODEL_NAME}...")
@@ -67,29 +70,41 @@ class FreeModel():
     llm = OllamaLLM(model=MODEL_NAME)
     return llm
 
-  def getGoogleModel(self):
+  def getGoogleModel(self,modelname):
+    if modelname =='none':
+      MODEL_NAME="gemini-3.1-flash-lite"
+      #MODEL_NAME="gemini-3.5-flash-lite"
+      #MODEL_NAME="gemini-2.5-flash-lite"
+      #MODEL_NAME="gemini-3.5-flash"
+      #MODEL_NAME="gemini-2.5-flash"
+    else:
+      MODEL_NAME=modelname
     return ChatGoogleGenerativeAI(
-        #model="gemini-3.5-flash",
-        #model="gemini-2.5-flash",
-        model="gemini-3.1-flash-lite",
-        #model="gemini-3.5-flash-lite",
-        #model="gemini-2.5-flash-lite",
+        model=MODEL_NAME,
         #GOOGLE_API_KEY=os.environ['GOOGLE_API_KEY'],
         model_kwargs={"GOOGLE_API_KEY ":Config.GEMINI_API_KEY}
     )
 
-  def getOpenAIModel(self):
+  def getOpenAIModel(self,modelname):
     # Configure ChatOpenAI to use an ASCII-safe User-Agent via client_kwargs
+    if modelname =='none':
+      MODEL_NAME="gpt-3.5-turbo"
+    else:
+      MODEL_NAME=modelname
     return ChatOpenAI(
-        model="gpt-3.5-turbo",
+        model=MODEL_NAME,
         openai_api_key=Config.OPENAI_API_KEY
 
     )
-  def getHuggingFaceModel(self):
+  def getHuggingFaceModel(self,modelname):
     # First, create a HuggingFaceEndpoint instance
+    if modelname =='none':
+      MODEL_NAME="google/gemma-4-12B-it"
+      #MODEL_NAME="Qwen/Qwen2.5-7B-Instruct",
+    else:
+      MODEL_NAME=modelname
     hf_llm = HuggingFaceEndpoint(
-        #repo_id="Qwen/Qwen2.5-7B-Instruct",
-        repo_id="google/gemma-4-12B-it",
+        repo_id=MODEL_NAME,
         temperature=0.1,
         huggingfacehub_api_token=Config.HF_API_KEY
     )
