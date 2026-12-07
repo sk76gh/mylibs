@@ -25,7 +25,7 @@ class FreeModel():
 
     return None
 
-  def getModel(self,provider:str,modelname='none':str):
+  def getModel(self, provider: str, modelname: str = 'none'):
     if provider.lower() in  ['google']:
       model=self.getGoogleModel(modelname)
     elif provider.lower() in ['openai']:
@@ -42,8 +42,10 @@ class FreeModel():
 
   def getChatOllama(self,modelname):
     # Configure ChatOllama to use an ASCII-safe User-Agent via client_kwargs
-    #MODEL_NAME="llama2-7b-chat"
-    MODEL_NAME="llama3.2"
+    if modelname == 'none':
+      MODEL_NAME="llama3.2"
+    else:
+      MODEL_NAME=modelname
     
     # 1. Pull the model programmatically if it doesn't exist
     print(f"Checking/Downloading {MODEL_NAME}...")
