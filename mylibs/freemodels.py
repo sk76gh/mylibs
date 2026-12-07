@@ -42,8 +42,9 @@ class FreeModel():
 
   def getChatOllama(self):
     # Configure ChatOllama to use an ASCII-safe User-Agent via client_kwargs
-    MODEL_NAME="llama2-7b-chat"
-
+    #MODEL_NAME="llama2-7b-chat"
+    MODEL_NAME="llama3.2"
+    
     # 1. Pull the model programmatically if it doesn't exist
     print(f"Checking/Downloading {MODEL_NAME}...")
     self.ensure_ollama_server()
